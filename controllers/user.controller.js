@@ -46,7 +46,7 @@ exports.login = async function(req,res){
                 message: err.message || 'Une erreur est arrive'
             })
         }else{
-            res.json({logged:  user.password === req.body.password});
+            res.json({logged: !!user && user.password === req.body.password});
         }
     })
 }

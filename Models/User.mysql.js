@@ -27,7 +27,7 @@ User.getAll = (result) => {
 }
 
 User.getOne  = (id, result) => {
-    sql.query(`SELECT * FROM user WHERE id=${id}`, (err,res) => {
+    sql.query(`SELECT * FROM user WHERE id = ?`, [id], (err,res) => {
         if(err){
             result(err,null);
             return;
@@ -37,7 +37,7 @@ User.getOne  = (id, result) => {
 }
 
 User.getOneByUsername  = (username, result) => {
-    sql.query(`SELECT * FROM user WHERE username='${username}'`, (err,res) => {
+    sql.query(`SELECT * FROM user WHERE username = ?`, [username], (err,res) => {
         if(err){
             result(err,null);
             return;

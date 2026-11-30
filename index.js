@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const app = express();
 const BodyParser = require('body-parser');
@@ -14,6 +16,8 @@ app.use(BodyParser.urlencoded({extended: true}))
 app.use('/articles', articleRoute)
 app.use('/auth', user)
 
-app.listen(4000, () => {
-    console.log('Serveur à l\'écoute');
+const PORT = process.env.PORT || 4000;
+
+app.listen(PORT, () => {
+    console.log(`Serveur à l'écoute sur le port ${PORT}`);
 })

@@ -28,7 +28,7 @@ Article.getAll = (result) => {
 }
 
 Article.getOne  = (id, result) => {
-    sql.query(`SELECT * FROM article WHERE id=${id}`, (err,res) => {
+    sql.query(`SELECT * FROM article WHERE id = ?`, [id], (err,res) => {
         if(err){
             result(err,null);
             return;
@@ -38,8 +38,8 @@ Article.getOne  = (id, result) => {
 }
 
 Article.updateById = (id,article, result ) => {
-    sql.query(`UPDATE article SET title = ? ,  author = ? ,  content = ? ,  date = ?  WHERE id = ${id} `,
-        [article.title,article.author,article.content,article.date], (err,res) => {
+    sql.query(`UPDATE article SET title = ? ,  author = ? ,  content = ? ,  date = ?  WHERE id = ?`,
+        [article.title,article.author,article.content,article.date,id], (err,res) => {
             if(err){
                 result(err,null);
                 return;
@@ -48,7 +48,7 @@ Article.updateById = (id,article, result ) => {
         })
 }
 Article.deleteById = (id, result ) => {
-    sql.query(`DELETE FROM article WHERE id = ${id}`, (err,res) => {
+    sql.query(`DELETE FROM article WHERE id = ?`, [id], (err,res) => {
         if(err){
             result(err,null);
             return;
