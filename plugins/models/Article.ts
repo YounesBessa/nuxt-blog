@@ -3,5 +3,5 @@ export default class Article {
     title?: string
     author?: string
     content?: string
-    date?: Date
+    date?: Date | string
 }

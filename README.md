@@ -1,68 +1,66 @@
 # nuxt-blog-app
 
-## Build Setup
+A small blog front end built with Nuxt 2 and TypeScript. It lists articles, shows a single article and lets you add a new one.
+All data comes from [nuxt-blog-api](https://github.com/YounesBessa/nuxt-blog-api), an Express + MySQL REST API.
 
-```bash
-# install dependencies
-$ yarn install
+> School project (March 2023), written as a class exercise. It is a learning project, not production code.
 
-# serve with hot reload at localhost:3000
-$ yarn dev
+## Features
 
-# build for production and launch server
-$ yarn build
-$ yarn start
+- **Article list** (`/article`): titles and authors, each linking to its detail page
+- **Article detail** (`/article/:id`): title, content and author; unknown ids show a 404 page
+- **Add an article** (`/article/add`): form with title, content, author and date, sent to the API, then redirects to the new article
+- Server-side rendering: pages fetch their data in `asyncData`
 
-# generate static project
-$ yarn generate
+The API also has update, delete and user (register / login) endpoints. The service layer covers them (`ArticleService.update/delete`, `UserService`), but there are no pages for them yet.
+
+## Tech stack
+
+- [Nuxt 2](https://v2.nuxt.com/) (Vue 2.7) with `@nuxt/typescript-build`
+- [`@nuxtjs/axios`](https://axios.nuxtjs.org/) for HTTP calls
+- ESLint + Prettier
+
+## Project structure
+
+```
+pages/
+  index.vue              Home page
+  article/index.vue      Article list
+  article/_id.vue        Article detail
+  article/add.vue        Add-article form
+plugins/
+  service.plugin.ts      Injects `$services` (articles, users) into the Nuxt context and components
+  services/              ArticleService, UserService: wrappers around the API endpoints
+  models/                Article and User TypeScript classes
+nuxt.config.js           Nuxt config (axios base URL, plugins)
 ```
 
-For detailed explanation on how things work, check out the [documentation](https://nuxtjs.org).
+## Configuration
 
-## Special Directories
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `API_URL` | `http://localhost:4000` | Base URL of nuxt-blog-api (read by `@nuxtjs/axios`, which overrides `axios.baseURL` in `nuxt.config.js`) |
 
-You can create the following extra directories, some of which have special behaviors. Only `pages` is required; you can delete them if you don't want to use their functionality.
+## Getting started
 
-### `assets`
+Requirements: Node.js and a running instance of [nuxt-blog-api](https://github.com/YounesBessa/nuxt-blog-api) (which needs MySQL).
 
-The assets directory contains your uncompiled assets such as Stylus or Sass files, images, or fonts.
+```bash
+npm install
 
-More information about the usage of this directory in [the documentation](https://nuxtjs.org/docs/2.x/directory-structure/assets).
+# development server with hot reload on http://localhost:3000
+npm run dev
 
-### `components`
+# production build
+npm run build
+npm start
+```
 
-The components directory contains your Vue.js components. Components make up the different parts of your page and can be reused and imported into your pages, layouts and even other components.
+To point to another API: `API_URL=http://my-api:4000 npm run dev`.
 
-More information about the usage of this directory in [the documentation](https://nuxtjs.org/docs/2.x/directory-structure/components).
+## Limitations
 
-### `layouts`
-
-Layouts are a great help when you want to change the look and feel of your Nuxt app, whether you want to include a sidebar or have distinct layouts for mobile and desktop.
-
-More information about the usage of this directory in [the documentation](https://nuxtjs.org/docs/2.x/directory-structure/layouts).
-
-### `pages`
-
-This directory contains your application views and routes. Nuxt will read all the `*.vue` files inside this directory and setup Vue Router automatically.
-
-More information about the usage of this directory in [the documentation](https://nuxtjs.org/docs/2.x/get-started/routing).
-
-### `plugins`
-
-The plugins directory contains JavaScript plugins that you want to run before instantiating the root Vue.js Application. This is the place to add Vue plugins and to inject functions or constants. Every time you need to use `Vue.use()`, you should create a file in `plugins/` and add its path to plugins in `nuxt.config.js`.
-
-More information about the usage of this directory in [the documentation](https://nuxtjs.org/docs/2.x/directory-structure/plugins).
-
-### `static`
-
-This directory contains your static files. Each file inside this directory is mapped to `/`.
-
-Example: `/static/robots.txt` is mapped as `/robots.txt`.
-
-More information about the usage of this directory in [the documentation](https://nuxtjs.org/docs/2.x/directory-structure/static).
-
-### `store`
-
-This directory contains your Vuex store files. Creating a file in this directory automatically activates Vuex.
-
-More information about the usage of this directory in [the documentation](https://nuxtjs.org/docs/2.x/directory-structure/store).
+- Without the API running, every page except the home page fails to load.
+- There is no UI for editing or deleting articles, nor for registration and login.
+- Minimal markup and no styling. The home page uses Tailwind class names, but Tailwind is not installed.
+- No tests.

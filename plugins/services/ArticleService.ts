@@ -2,6 +2,8 @@
 import { NuxtAxiosInstance } from "@nuxtjs/axios";
 import Article from "../models/Article";
 
+// The API (nuxt-blog-api) wraps results as { data: { data: rows } } for reads
+// and { data: insertedArticle } for creation.
 export default class ArticleService {
     axios: NuxtAxiosInstance
 
@@ -9,23 +11,26 @@ export default class ArticleService {
         this.axios = $axios;
     }
 
-    getAll(): Promise<Article[]> {
-        return this.axios.$get<Article[]>('/articles/getArticle');
+    async getAll(): Promise<Article[]> {
+        const res = await this.axios.$get('/articles/getArticle');
+        return res.data.data;
     }
 
-    getById(id: number): Promise<Article> {
-        return this.axios.$get<Article>(`/articles/get/single/article/${id}`);
+    async getById(id: number | string): Promise<Article | undefined> {
+        const res = await this.axios.$get(`/articles/get/single/article/${id}`);
+        return res.data.data[0];
     }
 
-    create(article: Article): Promise<Article> {
-        return this.axios.$post<Article>(`/articles/createArticle`, JSON.stringify(article))
+    async create(article: Article): Promise<Article> {
+        const res = await this.axios.$post('/articles/createArticle', article);
+        return res.data;
     }
 
-    update(id: string, article: Article): Promise<Article> {
-        return this.axios.$put<Article>(`/update/single/article/${id}`, JSON.stringify(article))
+    update(id: number | string, article: Article): Promise<unknown> {
+        return this.axios.$put(`/articles/update/single/article/${id}`, article)
     }
 
-    delete(id: string): Promise<Article> {
-        return this.axios.$delete<Article>(`/delete/single/article/${id}`)
+    delete(id: number | string): Promise<unknown> {
+        return this.axios.$delete(`/articles/delete/single/article/${id}`)
     }
 }

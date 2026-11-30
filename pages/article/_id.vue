@@ -7,6 +7,8 @@
       <p> {{ article.content }}</p>
       <span>Auteur: {{ article.author }}</span>
     </div>
+
+    <NuxtLink to="/article">Retour à la liste</NuxtLink>
   </div>
 </template>
 
@@ -16,14 +18,12 @@ import Article from '~/plugins/models/Article'
 
 export default Vue.extend({
   name: 'ArticleDetailPage',
-  async asyncData({ $axios, params }) {
-    const id  = params.id
-    const { data } = await $axios.$get(
-      `http://localhost:4000/articles/get/single/article/${id}`
-    )
-    return {
-      article: data.data[0],
+  async asyncData({ $services, params, error }) {
+    const article = await $services.articles.getById(params.id)
+    if (!article) {
+      return error({ statusCode: 404, message: 'Article introuvable' })
     }
+    return { article }
   },
   data(): { article: Article } {
     return {

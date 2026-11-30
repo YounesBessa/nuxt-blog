@@ -5,10 +5,11 @@
         <ul>
             <li v-for="article in articles" :key="article.id">
                 <NuxtLink :to="'/article/'+article.id">
-                    <span>{{ article.title }}, par <i>{{ article.author }}</i> </span> 
-                </NuxtLink>         
+                    <span>{{ article.title }}, par <i>{{ article.author }}</i> </span>
+                </NuxtLink>
             </li>
         </ul>
+        <NuxtLink to="/">Accueil</NuxtLink>
     </div>
 </template>
 
@@ -18,10 +19,9 @@ import Article from '~/plugins/models/Article';
 
 export default Vue.extend({
     name: 'ArticlePage',
-    async asyncData({ $axios }) {
-        const { data } = await $axios.$get("http://localhost:4000/articles/getArticle");
+    async asyncData({ $services }) {
         return {
-            articles: data.data
+            articles: await $services.articles.getAll()
         }
     },
     data(): {articles: Article[]} {
@@ -31,4 +31,3 @@ export default Vue.extend({
     }
 })
 </script>
-  

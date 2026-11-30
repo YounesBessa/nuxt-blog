@@ -9,11 +9,11 @@ export default class UserService {
         this.axios = $axios;
     }
 
-    login(username: string, password: string): Promise<boolean> {
-        return this.axios.$put<boolean>('/auth/login', JSON.stringify({ username, password }));
+    login(username: string, password: string): Promise<{ logged: boolean }> {
+        return this.axios.$put<{ logged: boolean }>('/auth/login', { username, password });
     }
 
     register(user: User): Promise<User> {
-        return this.axios.$post<User>('/auth/register', JSON.stringify(user));
+        return this.axios.$post<User>('/auth/register', user);
     }
 }
