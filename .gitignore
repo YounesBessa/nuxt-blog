@@ -88,3 +88,10 @@ sw.*
 
 # Vim swap files
 *.swp
+
+# Local env, dependencies and OS files
+Thumbs.db
+.env.local
+.env.*.local
+.env.production
+.env.development
