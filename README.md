@@ -13,10 +13,10 @@ A small REST API for a blog, written with Express and MySQL. It is the back end 
 
 ## Tech stack
 
-- Node.js + [Express 4](https://expressjs.com/)
-- [mysql](https://www.npmjs.com/package/mysql) driver (callback API, one shared connection)
+- Node.js 22+ and [Express 5](https://expressjs.com/)
+- [mysql2](https://www.npmjs.com/package/mysql2) driver (callback API, one shared connection). It replaced the unmaintained `mysql` package, which cannot log in to MySQL 8+ default accounts.
 - `body-parser`, `cors`, `dotenv`
-- `nodemon` for development
+- `node --watch` for development (auto-reload, no nodemon)
 
 ## Project structure
 
@@ -60,10 +60,11 @@ Copy `.env.example` to `.env` and adjust it:
 | `DB_USER` | `root` | MySQL user |
 | `DB_PASSWORD` | *(empty)* | MySQL password |
 | `DB_NAME` | `blog3bci` | Database name |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `false` | Set to `true` when the MySQL 8+ account uses `caching_sha2_password` (the default) and the connection is not TLS: it lets the driver fetch the server RSA key. Fine for a local database; not needed for MariaDB or `mysql_native_password` accounts |
 
 ## Getting started
 
-Requirements: Node.js 18+ and a running MySQL (or MariaDB) server.
+Requirements: Node.js 22 or newer (current LTS; tested with Node 24) and a running MySQL (or MariaDB) server. Tested with MySQL 8.4. Dependencies were upgraded to their latest versions in December 2026; `npm audit` reports 0 vulnerabilities.
 
 ```bash
 # 1. Create the database and tables
@@ -76,7 +77,7 @@ npm install
 cp .env.example .env   # then edit .env
 
 # 4. Run
-npm run dev            # with nodemon (auto-reload)
+npm run dev            # node --watch (auto-reload)
 npm start              # plain node
 ```
 

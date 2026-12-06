@@ -1,4 +1,4 @@
-const mysql = require('mysql');
+const mysql = require('mysql2');
 
 let connection;
 
@@ -7,7 +7,10 @@ connection = mysql.createConnection({
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'blog3bci'
+    database: process.env.DB_NAME || 'blog3bci',
+    // MySQL 8+ users with caching_sha2_password need the server's RSA key on a non-TLS
+    // connection. mysql2 refuses to fetch it unless allowed (fine for a local database).
+    allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
 });
 
 connection.connect(error => {

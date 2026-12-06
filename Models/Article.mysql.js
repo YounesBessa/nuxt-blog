@@ -1,5 +1,18 @@
 const sql = require('../config/mysql');
 
+// mysql2 returns a ResultSetHeader for UPDATE/DELETE. Map it to the OkPacket keys the old
+// `mysql` driver returned, so the update/delete responses keep the same shape.
+const okPacket = (res) => ({
+    fieldCount: res.fieldCount,
+    affectedRows: res.affectedRows,
+    insertId: res.insertId,
+    serverStatus: res.serverStatus,
+    warningCount: res.warningStatus,
+    message: res.info,
+    protocol41: true,
+    changedRows: res.changedRows
+});
+
 const Article = function(Article) {
     this.title = Article.title;
     this.author = Article.author;
@@ -44,7 +57,7 @@ Article.updateById = (id,article, result ) => {
                 result(err,null);
                 return;
             }
-            result(null,{data:res})
+            result(null,{data:okPacket(res)})
         })
 }
 Article.deleteById = (id, result ) => {
@@ -53,7 +66,7 @@ Article.deleteById = (id, result ) => {
             result(err,null);
             return;
         }
-        result(null,{data:res})
+        result(null,{data:okPacket(res)})
     })
 }
 
