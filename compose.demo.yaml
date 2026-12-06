@@ -1,0 +1,67 @@
+# Full demo: MariaDB + API + Nuxt app, seeded with demo data.
+#   docker compose -f compose.demo.yaml up -d --build
+#   open http://localhost:3000 and log in with demo / demo-password
+# Nightly reset (cron):
+#   docker compose -f compose.demo.yaml exec -T api node scripts/reset.js
+name: nblog
+
+services:
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: nuxt_blog
+      MARIADB_USER: blog
+      MARIADB_PASSWORD: ${DB_PASSWORD:-blog-demo-password}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./api
+    image: nblog-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DB_HOST: db
+      DB_USER: blog
+      DB_PASSWORD: ${DB_PASSWORD:-blog-demo-password}
+      DB_NAME: nuxt_blog
+      # Set a long random value outside of local demos (see .env.example)
+      JWT_SECRET: ${JWT_SECRET:-change-me-demo-only-secret}
+      CORS_ORIGIN: ${APP_URL:-http://localhost:3000}
+      APP_DEMO: "1"
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    # Migrate, load the demo data on first start (skips existing rows), then serve
+    command: ["sh", "-c", "node scripts/migrate.js && node scripts/seed.js && node src/server.js"]
+    ports:
+      - "${API_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: ./app
+    image: nblog-app
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      # The browser calls the API on the published port; SSR calls it inside the network
+      NUXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
+      NUXT_API_URL_SERVER: http://api:4000
+      NUXT_PUBLIC_DEMO: "true"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  db-data:
