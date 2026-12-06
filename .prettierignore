@@ -71,8 +71,11 @@ typings/
 # next.js build output
 .next
 
-# nuxt.js build output
+# Nuxt build output
 .nuxt
+.output
+.data
+.nitro
 
 # Nuxt generate
 dist
@@ -94,3 +97,6 @@ sw.*
 
 # Vim swap files
 *.swp
+
+# Lock file
+package-lock.json
