@@ -17,7 +17,8 @@
     "lint:js": "eslint .",
     "lint:prettier": "prettier --check .",
     "lint": "npm run lint:js && npm run lint:prettier",
-    "lintfix": "prettier --write --list-different . && npm run lint:js -- --fix"
+    "lintfix": "prettier --write --list-different . && npm run lint:js -- --fix",
+    "test": "vitest run"
   },
   "dependencies": {
     "nuxt": "^4.7.1",
@@ -26,10 +27,16 @@
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.0"
   },
   "overrides": {

@@ -1,5 +1,6 @@
-import type User from '../models/User'
+import type { ApiData, RegisterInput, Session, User } from '../types/api'
 
+/** Calls the /auth endpoints of the API. */
 export default class UserService {
   fetch: typeof $fetch
 
@@ -7,17 +8,25 @@ export default class UserService {
     this.fetch = fetch
   }
 
-  login(username: string, password: string): Promise<{ logged: boolean }> {
-    return this.fetch<{ logged: boolean }>('/auth/login', {
-      method: 'PUT',
+  async login(username: string, password: string): Promise<Session> {
+    const res = await this.fetch<ApiData<Session>>('/auth/login', {
+      method: 'POST',
       body: { username, password },
     })
+    return res.data
   }
 
-  register(user: User): Promise<User> {
-    return this.fetch<User>('/auth/register', {
+  async register(input: RegisterInput): Promise<Session> {
+    const res = await this.fetch<ApiData<Session>>('/auth/register', {
       method: 'POST',
-      body: user,
+      body: input,
     })
+    return res.data
+  }
+
+  /** The user owning the token sent in the Authorization header. */
+  async me(): Promise<User> {
+    const res = await this.fetch<ApiData<User>>('/auth/me')
+    return res.data
   }
 }
