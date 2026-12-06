@@ -1,92 +1,67 @@
-# nuxt-blog-api
+# nuxt-blog API
 
-A small REST API for a blog, written with Express and MySQL. It is the back end of
-[nuxt-blog-app](https://github.com/YounesBessa/nuxt-blog-app), a Nuxt 2 front end that lists, shows and creates articles.
+REST API of [nuxt-blog](../README.md): articles, accounts and JWT authentication.
+Express 5 + MySQL / MariaDB. See the root README for the overview and the Docker demo.
 
-> School project (March 2023), written as a class exercise. It is a learning project, not production code.
-
-## Features
-
-- CRUD on articles (`title`, `author`, `content`, `date`)
-- Basic user endpoints: register, login check, list users, get a user by id
-- CORS enabled so the Nuxt front end (on another port) can call it
-
-## Tech stack
-
-- Node.js 22+ and [Express 5](https://expressjs.com/)
-- [mysql2](https://www.npmjs.com/package/mysql2) driver (callback API, one shared connection). It replaced the unmaintained `mysql` package, which cannot log in to MySQL 8+ default accounts.
-- `body-parser`, `cors`, `dotenv`
-- `node --watch` for development (auto-reload, no nodemon)
-
-## Project structure
-
-```
-index.js                     Express app: middleware, routes, port
-config/mysql.js              MySQL connection (configured from env vars)
-Models/Article.mysql.js      SQL queries for the `article` table
-Models/User.mysql.js         SQL queries for the `user` table
-controllers/                 Request handlers (article, user)
-routes/article.js            /articles/* routes
-routes/user.js               /auth/* routes
-schema.sql                   Database schema (derived from the models)
-.env.example                 Environment variables template
-```
-
-## API
-
-Base URL: `http://localhost:4000`
-
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| GET    | `/articles/getArticle` | List all articles. Response: `{ data: { data: Article[] } }` |
-| GET    | `/articles/get/single/article/:id` | One article. Response: `{ data: { data: [Article] } }` (empty array if not found) |
-| POST   | `/articles/createArticle` | Create an article from `{ title, author, content, date }`. Response: `{ data: Article }` with the new `id` |
-| PUT    | `/articles/update/single/article/:id` | Update all fields of an article |
-| DELETE | `/articles/delete/single/article/:id` | Delete an article |
-| POST   | `/auth/register` | Create a user from `{ username, password }` |
-| PUT    | `/auth/login` | Check `{ username, password }`. Response: `{ logged: boolean }` |
-| GET    | `/auth/all` | List all users |
-| GET    | `/auth/getUser/:id` | One user. Response: `{ res: [User] }` |
-
-## Environment variables
-
-Copy `.env.example` to `.env` and adjust it:
-
-| Variable | Default | Description |
-| -------- | ------- | ----------- |
-| `PORT` | `4000` | HTTP port (the front end expects 4000) |
-| `DB_HOST` | `localhost` | MySQL host |
-| `DB_PORT` | `3306` | MySQL port |
-| `DB_USER` | `root` | MySQL user |
-| `DB_PASSWORD` | *(empty)* | MySQL password |
-| `DB_NAME` | `blog3bci` | Database name |
-| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `false` | Set to `true` when the MySQL 8+ account uses `caching_sha2_password` (the default) and the connection is not TLS: it lets the driver fetch the server RSA key. Fine for a local database; not needed for MariaDB or `mysql_native_password` accounts |
-
-## Getting started
-
-Requirements: Node.js 22 or newer (current LTS; tested with Node 24) and a running MySQL (or MariaDB) server. Tested with MySQL 8.4. Dependencies were upgraded to their latest versions in December 2026; `npm audit` reports 0 vulnerabilities.
+## Run it
 
 ```bash
-# 1. Create the database and tables
-mysql -u root -p < schema.sql
-
-# 2. Install dependencies
+cp .env.example .env     # set DB_* and JWT_SECRET
 npm install
-
-# 3. Configure the connection
-cp .env.example .env   # then edit .env
-
-# 4. Run
-npm run dev            # node --watch (auto-reload)
-npm start              # plain node
+npm run migrate          # create / upgrade the tables (also hashes legacy plain-text passwords)
+npm run seed             # demo authors and articles (demo / demo-password)
+npm run dev              # http://localhost:4000, auto-reload
+npm test                 # Vitest + Supertest, in-memory repository (no database needed)
 ```
 
-The server logs `Bien connecte à la BDD` once connected to MySQL. If the database is unreachable, the process stops with the connection error.
+`npm run reset` drops the tables, migrates and seeds again (for the nightly demo reset).
 
-## Limitations
+## Endpoints
 
-- **Passwords are stored and compared in plain text**, and `GET /auth/all` / `GET /auth/getUser/:id` return them. There is no session, token or role check: any client can call every route, including update and delete. Do not deploy this as is.
-- No input validation: missing fields are passed straight to MySQL.
-- `role` exists in the `user` table but is never set or used.
-- Endpoint names and response shapes are inconsistent (e.g. `{ data: { data: ... } }` vs `{ res: ... }`), and the code has French log and error messages. They were kept so that the front end keeps working.
-- No tests.
+Successful responses are `{ "data": ... }`; errors are `{ "error": { "message", "details"? } }`
+(`details` lists invalid fields for 400 responses). Authenticated routes need
+`Authorization: Bearer <token>`, where the token comes from register or login.
+
+| Method | Path | Auth | Description |
+| ------ | ---- | ---- | ----------- |
+| GET    | `/articles` | – | All articles, newest first. `?author=<userId>` filters by author |
+| GET    | `/articles/:id` | – | One article (404 if missing) |
+| POST   | `/articles` | user | Create `{ title, content, date? }`; the author is the logged-in user. 201 |
+| PUT    | `/articles/:id` | owner or admin | Update `{ title, content, date? }` |
+| DELETE | `/articles/:id` | owner or admin | Delete. 204 |
+| POST   | `/auth/register` | – | `{ username, password, displayName? }` → `{ user, token }`. 201. Rate limited |
+| POST   | `/auth/login` | – | `{ username, password }` → `{ user, token }`. Rate limited |
+| GET    | `/auth/me` | user | The logged-in user |
+| GET    | `/users` | admin | All users |
+| GET    | `/users/:id` | – | Public author profile |
+| GET    | `/health` | – | `{ status: "ok", demo }` |
+
+Article: `{ id, title, content, date: "YYYY-MM-DD", author, authorId }`.
+User: `{ id, username, displayName, role: "author" | "admin" }` (passwords are never returned).
+
+Validation (zod): username 3–30 characters (`a-z A-Z 0-9 . _ -`), password 8–72 characters,
+title 3–200 characters, content 20–20,000 characters, date `YYYY-MM-DD`.
+
+## Upgrading a 2023 database
+
+The first version stored passwords in plain text, had no `user_id` on articles and an unused
+`role` column. `npm run migrate` upgrades such a database in place: it adds the new columns, sets
+the `author` role, hashes every plain-text password with bcrypt (users keep their password) and
+links old articles to the account whose username matches their free-text `author`. Set
+`DB_NAME=blog3bci` to point it at the old database. Admins are promoted in SQL:
+`UPDATE user SET role = 'admin' WHERE username = '...'`.
+
+## Code
+
+```
+src/app.js                  createApp({ repo, config }): middleware, routes, error handler
+src/server.js               Entry point: MySQL pool + app.listen
+src/config.js               Environment variables
+src/auth.js                 bcrypt, JWT, authenticate / requireRole, ownership rule
+src/validation.js           zod schemas
+src/routes/                 articles, auth, users
+src/repositories/mysql.js   SQL queries (mysql2 pool)
+src/repositories/memory.js  Same interface in memory, used by the tests
+scripts/                    migrate, seed (+ seed-data), reset
+test/                       Vitest + Supertest
+```
