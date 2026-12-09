@@ -2,7 +2,7 @@
 
 A small blogging site: read articles, create an account, then write, edit and delete your own posts.
 
-<!-- DEMO: https://... -->
+**Live demo:** https://nuxt-blog.demo.younesbessa.com (demo account in “Run it locally”, data resets nightly)
 
 ![Home page with the list of articles](docs/screenshots/home.png)
 
