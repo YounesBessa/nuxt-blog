@@ -7,12 +7,14 @@ name: nblog
 
 services:
   db:
-    image: mariadb:11.8
+    image: mariadb:12.3
     environment:
       MARIADB_DATABASE: nuxt_blog
       MARIADB_USER: blog
       MARIADB_PASSWORD: ${DB_PASSWORD:-blog-demo-password}
       MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      # Upgrades the system tables when an existing volume comes from an older MariaDB
+      MARIADB_AUTO_UPGRADE: "1"
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:

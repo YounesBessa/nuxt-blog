@@ -19,7 +19,7 @@ A small blogging site: read articles, create an account, then write, edit and de
 
 ## Tech stack
 
-**Nuxt 4 · Vue 3 · TypeScript · Tailwind CSS 4 · Node.js 24 · Express 5 · MariaDB / MySQL · Vitest**
+**Nuxt 4 · Vue 3 · TypeScript · Tailwind CSS 4 · Node.js 26 · Express 5 · MariaDB / MySQL · Vitest**
 
 ## Run it locally
 
