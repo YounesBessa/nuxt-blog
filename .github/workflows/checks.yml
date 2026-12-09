@@ -64,9 +64,8 @@ jobs:
       # ("reading 'Intrinsic'") while loading TypeScript; it passes once TypeScript has been loaded.
       - name: Type-check
         run: npm run typecheck
-      # ESLint only: `npm run lint` also runs `prettier --check`, which currently flags app/README.md.
-      - name: Run ESLint
-        run: npm run lint:js
+      - name: Run ESLint and Prettier
+        run: npm run lint
       - name: Unit tests
         run: npm test
       - name: Build
